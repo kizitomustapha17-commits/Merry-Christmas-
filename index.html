@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Merry Christmas Wish</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(#0b2a4a, #123f2b);
+      color: white;
+      text-align: center;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.12);
+      border: 2px solid gold;
+      border-radius: 20px;
+      padding: 30px 20px;
+      max-width: 520px;
+      margin: auto;
+      box-shadow: 0 0 30px rgba(255, 215, 0, 0.4);
+      position: relative;
+      z-index: 2;
+    }
+    h1 { font-size: 38px; margin: 10px 0; color: #ffdd55; text-transform: uppercase; }
+    h2 { font-size: 26px; margin: 5px 0; color: #fff; }
+    p { font-size: 17px; line-height: 1.5; }
+    .tree { font-size: 65px; }
+    .countdown { display: flex; justify-content: center; gap: 10px; margin: 20px 0; }
+    .box { background: #c1121f; padding: 12px; border-radius: 12px; min-width: 65px; }
+    .box span { display: block; font-size: 26px; font-weight: bold; }
+    .box small { font-size: 11px; text-transform: uppercase; }
+    .btn {
+      background: gold;
+      color: black;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 30px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .whatsapp-btn {
+      display: inline-block;
+      background: #25D366;
+      color: white;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 30px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .from { margin-top: 20px; color: #ffdd55; font-weight: bold; font-size: 18px; }
+    .share-note { margin-top: 18px; font-size: 15px; color: #e0e0e0; }
+    .snow {
+      position: fixed;
+      top: -20px;
+      font-size: 20px;
+      animation: fall linear infinite;
+      pointer-events: none;
+      z-index: 1;
+    }
+    @keyframes fall {
+      to { transform: translateY(110vh); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="tree">🎄🎅</div>
+    <h2>MERRY CHRISTMAS</h2>
+    <h1 id="recipientName">BENON KIBERU</h1>
+    <p>Wishing you a Christmas full of love, laughter, peace and blessings. May your home be filled with joy, your table with good food, and your heart with happiness this season and all year round!</p>
+    <p>🎁 ❤️ ✨</p>
+    <h3>Countdown to Christmas Day</h3>
+    <div class="countdown">
+      <div class="box"><span id="days">00</span><small>Days</small></div>
+      <div class="box"><span id="hours">00</span><small>Hours</small></div>
+      <div class="box"><span id="mins">00</span><small>Mins</small></div>
+      <div class="box"><span id="secs">00</span><small>Secs</small></div>
+    </div>
+    <p id="msg">Christmas is coming...</p>
+    <button class="btn" onclick="playSong()">▶ Play Jingle Bells 🔔</button>
+    <div class="from" id="senderName">From MUSTAPHA with love ❤️</div>
+    <div class="share-note">✨ Want to send your own wish to a mate?</div>
+    <button class="whatsapp-btn" onclick="shareCustomWish()">📲 Personalize & Share on WhatsApp</button>
+  </div>
+
+  <script>
+    // 1. Check URL for custom ?to=...&from=... names
+    const params = new URLSearchParams(window.location.search);
+    const toParam = params.get("to");
+    const fromParam = params.get("from");
+
+    const currentRecipient = toParam ? toParam.trim() : "BENON KIBERU";
+    const currentSender = fromParam ? fromParam.trim() : "MUSTAPHA";
+
+    document.getElementById("recipientName").textContent = currentRecipient;
+    document.getElementById("senderName").textContent = "From " + currentSender + " with love ❤️";
+    document.title = "Merry Christmas " + currentRecipient;
+
+    // 2. Personalize & Share button
+    function shareCustomWish() {
+      const friendName = prompt("Enter your mate's name:");
+      if (!friendName || !friendName.trim()) return;
+
+      const yourName = prompt("Enter your name:", currentRecipient);
+      if (!yourName || !yourName.trim()) return;
+
+      const baseUrl = window.location.origin + window.location.pathname;
+      const customLink = baseUrl + "?to=" + encodeURIComponent(friendName.trim()) + "&from=" + encodeURIComponent(yourName.trim());
+      const message = "🎄 Merry Christmas " + friendName.trim() + "! Open your special Christmas wish card:\n" + customLink;
+
+      window.open("https://whatsapp.com" + encodeURIComponent(message), "_blank");
+    }
+
+    // 3. Countdown to Dec 25, 2026
+    const christmas = new Date("Dec 25, 2026 00:00:00").getTime();
+
+    function updateCountdown() {
+      const now = new Date().getTime();
+      const diff = christmas - now;
+
+      if (diff <= 0) {
+        document.getElementById("msg").textContent = "🎉 MERRY CHRISTMAS " + currentRecipient + "! 🎉";
+        document.getElementById("days").textContent = "00";
+        document.getElementById("hours").textContent = "00";
+        document.getElementById("mins").textContent = "00";
+        document.getElementById("secs").textContent = "00";
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const secs = Math.floor((diff % (1000 * 60)) / 1000);
+
+      document.getElementById("days").textContent = String(days).padStart(2, '0');
+      document.getElementById("hours").textContent = String(hours).padStart(2, '0');
+      document.getElementById("mins").textContent = String(mins).padStart(2, '0');
+      document.getElementById("secs").textContent = String(secs).padStart(2, '0');
+    }
+
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    // 4. Snowfall
+    for (let i = 0; i < 30; i++) {
+      let s = document.createElement("div");
+      s.className = "snow";
+      s.textContent = "❄️";
+      s.style.left = Math.random() * 100 + "vw";
+      s.style.animationDuration = (3 + Math.random() * 5) + "s";
+      s.style.opacity = Math.random();
+      document.body.appendChild(s);
+    }
+
+    function playSong() {
+      alert("Merry Christmas " + currentRecipient + "! 🎄 May God bless you!");
+    }
+  </script>
+</body>
+</html>
